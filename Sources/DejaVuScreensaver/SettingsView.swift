@@ -36,18 +36,19 @@ struct SettingsView: View {
                     .padding(.leading, 4)
                     .padding(.top, 6)
                     .padding(.bottom, 20)
-                if softwareUpdate.availableVersion != nil {
+                if showsUpdateAvailable {
                     HStack(spacing: 12) {
                         Text("Software Update\nAvailable")
                             .font(.body.weight(.medium))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
+                        // Like System Settings: a red bubble, and just a white "1" on the blue when selected.
                         Text("1")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(.white)
-                            .frame(width: 22, height: 22)
-                            .background(.red, in: Circle())
+                            .frame(width: 20, height: 20)
+                            .background(selectedPane == .softwareUpdate ? Color.clear : Color.red, in: Circle())
                             .accessibilityHidden(true)
                     }
                     .padding(.leading, 4)
@@ -56,7 +57,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Software update available")
                 }
                 // Metrics measured from System Settings: 20pt icon, 7pt gap, 32pt row pitch, icon 9pt inside the highlight.
-                ForEach(SettingsPane.allCases.filter { $0 != .softwareUpdate || softwareUpdate.availableVersion == nil }) { pane in
+                ForEach(SettingsPane.allCases.filter { $0 != .softwareUpdate || !showsUpdateAvailable }) { pane in
                     HStack(spacing: 7) {
                         Image(systemName: pane.systemImage)
                             .font(.system(size: 11, weight: .semibold))
@@ -114,6 +115,8 @@ struct SettingsView: View {
             }
         }
     }
+
+    private var showsUpdateAvailable: Bool { softwareUpdate.availableVersion != nil }
 
     @ViewBuilder
     private var detail: some View {
