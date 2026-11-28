@@ -179,6 +179,10 @@ struct SmartPhotoFilter: Codable, Equatable {
     // Optional so filters saved before the period option existed still decode.
     var captureEndDate: Date?
 
+    var isAnyEnabled: Bool {
+        favoriteEnabled || locationEnabled || countryName != nil || radiusEnabled || captureDateEnabled
+    }
+
     private enum CodingKeys: String, CodingKey {
         case favoriteEnabled
         case locationEnabled
@@ -298,6 +302,9 @@ struct AppPreferences: Codable, Equatable {
     var showLocation = true
     var showMinimap = false
     var animateMinimapZoom = true
+    var minimapZoom: Double = 14
+    /// Photos the user chose "Don't Show Again" for, most recent first. Photos itself is never touched.
+    var hiddenAssetIDs: [String] = []
     var showFilename = true
     var showClock = false
     var clockPosition: ClockPosition = .topCenter
@@ -325,6 +332,8 @@ struct AppPreferences: Codable, Equatable {
         case showLocation
         case showMinimap
         case animateMinimapZoom
+        case minimapZoom
+        case hiddenAssetIDs
         case showFilename
         case showClock
         case clockPosition
@@ -362,6 +371,8 @@ struct AppPreferences: Codable, Equatable {
         showLocation = try values.decodeIfPresent(Bool.self, forKey: .showLocation) ?? true
         showMinimap = try values.decodeIfPresent(Bool.self, forKey: .showMinimap) ?? false
         animateMinimapZoom = try values.decodeIfPresent(Bool.self, forKey: .animateMinimapZoom) ?? true
+        minimapZoom = min(30, max(1, try values.decodeIfPresent(Double.self, forKey: .minimapZoom) ?? 14))
+        hiddenAssetIDs = try values.decodeIfPresent([String].self, forKey: .hiddenAssetIDs) ?? []
         showFilename = try values.decodeIfPresent(Bool.self, forKey: .showFilename) ?? true
         showClock = try values.decodeIfPresent(Bool.self, forKey: .showClock) ?? false
         clockPosition = try values.decodeIfPresent(ClockPosition.self, forKey: .clockPosition) ?? .topCenter

@@ -6,12 +6,11 @@ struct WorldMinimap: View {
     let duration: TimeInterval
     var size = CGSize(width: 220, height: 110)
     var animateZoom = true
+    var maximumZoom: CGFloat = 14
 
     // Silhouette derived from Natural Earth 1:110m land data (public domain).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoomProgress: CGFloat = 0
-
-    private let maximumZoom: CGFloat = 14
 
     var body: some View {
         if let mapPage = WorldMapAsset.page {
@@ -21,7 +20,9 @@ struct WorldMinimap: View {
                     zoom: zoom,
                     offset: mapOffset
                 )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
+                // Not clipped: near the top edge the pin head sticks out above the map.
                 Image(systemName: "mappin")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.red)
@@ -29,7 +30,8 @@ struct WorldMinimap: View {
                     .position(x: pinPoint.x, y: pinPoint.y - 14)
             }
             .frame(width: size.width, height: size.height)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            // The pin is highest at 1× zoom; reserve room for it there so the layout never jumps.
+            .padding(.top, max(0, 28 - mapPoint.y))
             .onAppear {
                 guard animateZoom, !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: duration)) {

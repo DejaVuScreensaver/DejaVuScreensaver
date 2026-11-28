@@ -22,7 +22,6 @@ while ScreenSaverEngine is active.
 - Exact configurable 1–30 second interval
 - Capture date, GPS coordinates, and original filename overlays
 - Optional large current-time overlay
-- Static or Ken Burns photo presentation
 - Fit or fill image presentation
 - One synchronized borderless window on every connected display
 - Idle-time activation based on macOS session input state
@@ -34,6 +33,12 @@ while ScreenSaverEngine is active.
 - Menu-bar controls and a compact SwiftUI settings window
 - Settings reopen reliably from the menu bar or by opening the app again
 - Persistent Recently Viewed history with thumbnails, metadata, and large preview
+- Resume Slideshow from Here, replaying the settings of the slideshow that showed the photo
+- Show in Photos (asks macOS for permission to control Photos the first time)
+- Don't Show Again (Delete during a slideshow, or Recently Viewed), with Undo and a
+  Hidden from Slideshow list in Settings; the Photos library itself is never changed
+- Static, Ken Burns, or Fade presentation, with a live style preview
+- World minimap with adjustable zoom; radius filter with an interactive map picker
 - Native feedback composer addressed to `pietro.michelini@gmail.com`, with device details and screenshot attachments
 
 ## Security contract
@@ -44,6 +49,8 @@ draws a password field.
 During a slideshow:
 
 - Plain Left, Right, and Space control the slideshow.
+- Plain Delete (⌫) hides the photo on screen from future slideshows; for five
+  seconds afterwards Command–Z undoes it. No other modified key is accepted.
 - A setting chooses whether exit input requests the real macOS Lock Screen or
   simply closes the slideshow. When disabled, keyboard, mouse, app-switch, and
   display-change exits never request Lock Screen.
@@ -169,8 +176,10 @@ PhotoKit image data stays on the Mac. DejaVuScreensaver contains no analytics,
 accounts, or photo upload path. Sparkle connects to GitHub to check for updates
 and downloads updates when requested; GitHub receives standard connection data
 such as the IP address. PhotoKit may access the network when macOS downloads an
-iCloud photo selected by the user.
+iCloud photo selected by the user. "Show in Photos" uses Apple Events only to ask
+the Photos app to open the chosen photo; it cannot change the library.
 
 ## License
 
-MIT
+MIT. The three example photos in `Resources/StylePreview` (used only for the
+slideshow style preview) come from Pexels and are used under the Pexels License.

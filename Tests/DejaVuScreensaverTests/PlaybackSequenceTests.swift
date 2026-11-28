@@ -49,6 +49,132 @@ final class PlaybackSequenceTests: XCTestCase {
 
         XCTAssertEqual((0..<5).compactMap { _ in sequence.next() }, [2, 1, 0, 2, 1])
     }
+
+    func testRandomOrderRepeatsTheSameShuffleEveryLap() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 20, order: .random)
+
+        let firstLap = (0..<20).compactMap { _ in sequence.next() }
+        let secondLap = (0..<20).compactMap { _ in sequence.next() }
+        XCTAssertEqual(Set(firstLap), Set(0..<20))
+        XCTAssertEqual(secondLap, firstLap)
+        XCTAssertEqual(sequence.positionInLap, 20)
+        XCTAssertEqual(sequence.lap, 2)
+    }
+
+    func testStartingIndexPlaysFirstThenContinuesInOrder() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 5, order: .chronological, startingAt: 3)
+
+        XCTAssertEqual((0..<6).compactMap { _ in sequence.next() }, [3, 4, 0, 1, 2, 3])
+        XCTAssertEqual(sequence.lap, 2)
+    }
+
+    func testPositionAndLapRestartEachPass() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 3, order: .chronological)
+
+        for expected in 1...3 {
+            _ = sequence.next()
+            XCTAssertEqual(sequence.positionInLap, expected)
+            XCTAssertEqual(sequence.lap, 1)
+        }
+        _ = sequence.next()
+        XCTAssertEqual(sequence.positionInLap, 1)
+        XCTAssertEqual(sequence.lap, 2)
+        _ = sequence.previous()
+        XCTAssertEqual(sequence.positionInLap, 3)
+        XCTAssertEqual(sequence.lap, 1)
+    }
+
+    func testRemovedItemIsSkippedInHistoryAndLaterLaps() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 4, order: .chronological)
+        XCTAssertEqual(sequence.next(), 0)
+        XCTAssertEqual(sequence.next(), 1)
+
+        sequence.remove(1)
+        XCTAssertEqual(sequence.next(), 2)
+        XCTAssertEqual(sequence.positionInLap, 2)
+        XCTAssertEqual(sequence.previous(), 0)
+        XCTAssertEqual(sequence.next(), 2)
+        XCTAssertEqual(sequence.next(), 3)
+        XCTAssertEqual(sequence.next(), 0)
+        XCTAssertEqual(sequence.lap, 2)
+        XCTAssertEqual(sequence.next(), 2)
+        XCTAssertEqual(sequence.positionInLap, 2)
+    }
+
+    func testRemovingEveryItemEndsTheSequence() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 1)
+        _ = sequence.next()
+        sequence.remove(0)
+        XCTAssertNil(sequence.next())
+        XCTAssertNil(sequence.previous())
+    }
+
+    func testRestoredItemComesBackInPlace() {
+        var sequence = PlaybackSequence()
+        sequence.reset(itemCount: 3, order: .chronological)
+        _ = sequence.next()
+        _ = sequence.next()
+        sequence.remove(1)
+        XCTAssertTrue(sequence.isRemoved(1))
+        XCTAssertEqual(sequence.next(), 2)
+        sequence.restore(1)
+        XCTAssertFalse(sequence.isRemoved(1))
+        XCTAssertEqual(sequence.current, 1)
+        XCTAssertEqual(sequence.positionInLap, 2)
+        XCTAssertEqual(sequence.next(), 2)
+        XCTAssertEqual(sequence.next(), 0)
+        XCTAssertEqual(sequence.next(), 1)
+    }
+
+    @MainActor
+    func testDeleteDuringAPhotoChangeHidesTheLeavingPhoto() {
+        XCTAssertEqual(SlideshowController.photoToHide(shown: 5, leaving: 4, sinceChange: 0.3, transition: 1.5), 4)
+        XCTAssertEqual(SlideshowController.photoToHide(shown: 5, leaving: 4, sinceChange: 2, transition: 1.5), 5)
+        XCTAssertEqual(SlideshowController.photoToHide(shown: 5, leaving: nil, sinceChange: 0.3, transition: 1.5), 5)
+    }
+
+    func testUndoKeyOnlyWhileUndoIsOffered() {
+        XCTAssertEqual(
+            SlideshowInputPolicy.keyDown(keyCode: 6, modifierFlags: [.command], isRepeat: false, canUndoHide: true),
+            .control(.undoHide)
+        )
+        XCTAssertEqual(SlideshowInputPolicy.keyDown(keyCode: 6, modifierFlags: [.command], isRepeat: false), .lock)
+        XCTAssertEqual(SlideshowInputPolicy.keyDown(keyCode: 6, modifierFlags: [.command, .shift], isRepeat: false, canUndoHide: true), .lock)
+        XCTAssertEqual(SlideshowInputPolicy.flagsChanged([.command], canUndoHide: true), .consume)
+        XCTAssertEqual(SlideshowInputPolicy.flagsChanged([.command]), .lock)
+        XCTAssertEqual(SlideshowInputPolicy.keyUp(keyCode: 6, canUndoHide: true), .consume)
+    }
+
+    func testFinderStyleSelection() {
+        let ids = ["a", "b", "c", "d", "e"]
+        var state = FinderSelection.click("b", in: ids, selection: ["a"], anchor: nil, shift: false, command: false)
+        XCTAssertEqual(state.selection, ["b"])
+        state = FinderSelection.click("d", in: ids, selection: state.selection, anchor: state.anchor, shift: true, command: false)
+        XCTAssertEqual(state.selection, ["b", "c", "d"])
+        state = FinderSelection.click("c", in: ids, selection: state.selection, anchor: state.anchor, shift: false, command: true)
+        XCTAssertEqual(state.selection, ["b", "d"])
+        state = FinderSelection.click("a", in: ids, selection: state.selection, anchor: state.anchor, shift: true, command: false)
+        XCTAssertEqual(state.selection, ["a", "b", "c", "d"])
+        XCTAssertEqual(
+            FinderSelection.click("e", in: ids, selection: [], anchor: nil, shift: true, command: false).selection,
+            ["e"]
+        )
+    }
+
+    func testPlainDeleteHidesCurrentPhotoOnce() {
+        XCTAssertEqual(
+            SlideshowInputPolicy.keyDown(keyCode: 51, modifierFlags: [], isRepeat: false),
+            .control(.hideCurrent)
+        )
+        XCTAssertEqual(SlideshowInputPolicy.keyDown(keyCode: 51, modifierFlags: [], isRepeat: true), .consume)
+        XCTAssertEqual(SlideshowInputPolicy.keyDown(keyCode: 51, modifierFlags: [.command], isRepeat: false), .lock)
+        XCTAssertEqual(SlideshowInputPolicy.keyUp(keyCode: 51), .consume)
+    }
 }
 
 @MainActor
@@ -182,6 +308,7 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(decoded.photoOrder, .random)
         XCTAssertFalse(decoded.showMinimap)
         XCTAssertTrue(decoded.animateMinimapZoom)
+        XCTAssertEqual(decoded.minimapZoom, 14)
         XCTAssertEqual(decoded.clockTimeFormat, .system)
     }
 
@@ -192,6 +319,8 @@ final class AppPreferencesTests: XCTestCase {
         preferences.idleEnabled = true
         preferences.showMinimap = true
         preferences.animateMinimapZoom = false
+        preferences.minimapZoom = 30
+        preferences.hiddenAssetIDs = ["B/L0/001", "A/L0/001"]
         preferences.clockTimeFormat = .twentyFourHour
 
         let data = try JSONEncoder().encode(preferences)
@@ -375,6 +504,7 @@ final class AppPreferencesTests: XCTestCase {
 
     func testDisabledSmartFilterAcceptsEveryPhoto() {
         XCTAssertTrue(SmartPhotoFilter().matches(isFavorite: false, captureDate: nil))
+        XCTAssertFalse(SmartPhotoFilter().isAnyEnabled)
     }
 }
 
@@ -434,5 +564,22 @@ final class ViewingHistoryStoreTests: XCTestCase {
         reloaded.clear()
         XCTAssertTrue(reloaded.entries.isEmpty)
         XCTAssertNil(defaults.data(forKey: "history"))
+    }
+
+    func testHistoryKeepsTheSlideshowSettingsOfEachPhoto() {
+        let suiteName = "DejaVuScreensaverTests.history.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        var run = AppPreferences()
+        run.selectedAlbumIDs = ["album-a"]
+        run.photoOrder = .chronological
+        let store = ViewingHistoryStore(defaults: defaults, key: "history")
+        store.record(assetIdentifier: "a", settings: run)
+        store.record(assetIdentifier: "b")
+
+        let reloaded = ViewingHistoryStore(defaults: defaults, key: "history")
+        XCTAssertEqual(reloaded.entries.first { $0.assetIdentifier == "a" }?.settings, run)
+        XCTAssertNil(reloaded.entries.first { $0.assetIdentifier == "b" }?.settings)
     }
 }

@@ -5,11 +5,14 @@ import SwiftUI
 struct HistoryView: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var history: ViewingHistoryStore
+    @ObservedObject private var preferences: PreferencesStore
     @State private var selectedAssetID: String?
+    @State private var showInPhotosError: String?
 
     init(model: AppModel) {
         self.model = model
         history = model.viewingHistory
+        preferences = model.preferences
     }
 
     var body: some View {
@@ -51,7 +54,11 @@ struct HistoryView: View {
                     if let selectedEntry {
                         HistoryPhotoDetail(
                             entry: selectedEntry,
-                            library: model.photoLibrary
+                            library: model.photoLibrary,
+                            isHidden: isHidden(selectedEntry),
+                            onResume: { resume(from: selectedEntry) },
+                            onShowInPhotos: { showInPhotos(selectedEntry) },
+                            onToggleHidden: { toggleHidden(selectedEntry) }
                         )
                         .frame(minWidth: 420)
                     } else {
@@ -72,6 +79,21 @@ struct HistoryView: View {
                 selectedAssetID = history.entries.first?.assetIdentifier
             }
         }
+        .alert(
+            "Couldn’t Show in Photos",
+            isPresented: Binding(get: { showInPhotosError != nil }, set: { if !$0 { showInPhotosError = nil } })
+        ) {
+            if showInPhotosError == Self.automationDenied {
+                Button("Open System Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(showInPhotosError ?? "")
+        }
         .onChange(of: history.entries) { _, entries in
             if let selectedAssetID,
                !entries.contains(where: { $0.assetIdentifier == selectedAssetID })
@@ -84,6 +106,39 @@ struct HistoryView: View {
     private var selectedEntry: ViewingHistoryEntry? {
         guard let selectedAssetID else { return nil }
         return history.entries.first { $0.assetIdentifier == selectedAssetID }
+    }
+
+    private func resume(from entry: ViewingHistoryEntry) {
+        model.startSlideshow(source: "Resumed", startingAt: entry.assetIdentifier, savedSettings: entry.settings)
+    }
+
+    private static let automationDenied = "DejaVuScreensaver isn’t allowed to control Photos. Turn it on in System Settings › Privacy & Security › Automation › DejaVuScreensaver › Photos."
+
+    /// Asks Photos (Apple Events) to open this photo. Needs the user's Automation permission, asked once by macOS.
+    private func showInPhotos(_ entry: ViewingHistoryEntry) {
+        let id = entry.assetIdentifier
+        // The identifier goes inside an AppleScript string: refuse anything that could break out of it.
+        guard !id.isEmpty, !id.contains("\""), !id.contains("\\") else { return }
+        var error: NSDictionary?
+        NSAppleScript(source: """
+            tell application "Photos"
+                activate
+                spotlight media item id "\(id)"
+            end tell
+            """)?.executeAndReturnError(&error)
+        guard let error else { return }
+        let code = error[NSAppleScript.errorNumber] as? Int ?? 0
+        showInPhotosError = code == -1743
+            ? Self.automationDenied
+            : "Photos couldn’t find this photo. (\(error[NSAppleScript.errorMessage] as? String ?? "error \(code)"))"
+    }
+
+    private func isHidden(_ entry: ViewingHistoryEntry) -> Bool {
+        preferences.value.hiddenAssetIDs.contains(entry.assetIdentifier)
+    }
+
+    private func toggleHidden(_ entry: ViewingHistoryEntry) {
+        model.setHidden(!isHidden(entry), assetID: entry.assetIdentifier)
     }
 
     private func historyRow(_ entry: ViewingHistoryEntry) -> some View {
@@ -108,6 +163,11 @@ struct HistoryView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                if isHidden(entry) {
+                    Image(systemName: "eye.slash")
+                        .foregroundStyle(.secondary)
+                        .help("Hidden from slideshows")
+                }
             }
             .padding(7)
             .background(
@@ -119,12 +179,38 @@ struct HistoryView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button("Resume Slideshow from Here", systemImage: "play.fill") { resume(from: entry) }
+                .disabled(model.photoLibrary.metadata(forAssetIdentifier: entry.assetIdentifier) == nil)
+            Button("Show in Photos", systemImage: "photo") { showInPhotos(entry) }
+                .disabled(model.photoLibrary.metadata(forAssetIdentifier: entry.assetIdentifier) == nil)
+            Button(
+                isHidden(entry) ? "Show Again" : "Don’t Show Again",
+                systemImage: isHidden(entry) ? "eye" : "eye.slash"
+            ) { toggleHidden(entry) }
+        }
     }
 }
 
 private struct HistoryPhotoDetail: View {
     let entry: ViewingHistoryEntry
     let library: PhotoLibraryService
+    let isHidden: Bool
+    let onResume: () -> Void
+    let onShowInPhotos: () -> Void
+    let onToggleHidden: () -> Void
+
+    /// Only the causes that fit the current Photos access, so the user knows what to check.
+    private var unavailableReason: String {
+        switch library.authorizationStatus {
+        case .authorized:
+            "This photo is no longer available: it was deleted or hidden in Photos."
+        case .limited:
+            "This photo is no longer available: it was deleted or hidden in Photos, or it’s no longer among the photos you allowed DejaVuScreensaver to see (System Settings › Privacy & Security › Photos)."
+        default:
+            "DejaVuScreensaver no longer has access to Photos. Allow it in System Settings › Privacy & Security › Photos."
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -138,8 +224,22 @@ private struct HistoryPhotoDetail: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
             if let metadata = library.metadata(forAssetIdentifier: entry.assetIdentifier) {
-                Text(metadata.filename)
-                    .font(.headline)
+                HStack {
+                    Text(metadata.filename)
+                        .font(.headline)
+                    Spacer()
+                    Button(
+                        isHidden ? "Show Again" : "Don’t Show Again",
+                        systemImage: isHidden ? "eye" : "eye.slash",
+                        action: onToggleHidden
+                    )
+                    .help(isHidden
+                        ? "Let this photo appear in slideshows again."
+                        : "Stop showing this photo in slideshows. Photos is not changed; restore it anytime in Settings › Photos.")
+                    Button("Show in Photos", systemImage: "photo", action: onShowInPhotos)
+                        .help("Open this photo in the Photos app. The first time, macOS asks to let DejaVuScreensaver control Photos.")
+                    Button("Resume Slideshow from Here", systemImage: "play.fill", action: onResume)
+                }
                 HStack(spacing: 16) {
                     if let date = metadata.captureDate {
                         Label(date.formatted(date: .long, time: .shortened), systemImage: "calendar")
@@ -151,7 +251,7 @@ private struct HistoryPhotoDetail: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             } else {
-                Text("This photo is no longer available in the permitted Photos library.")
+                Text(unavailableReason)
                     .foregroundStyle(.secondary)
             }
 
@@ -166,7 +266,7 @@ private struct HistoryPhotoDetail: View {
     }
 }
 
-private struct HistoryAssetImage: View {
+struct HistoryAssetImage: View {
     let assetIdentifier: String
     let library: PhotoLibraryService
     let targetSize: CGSize

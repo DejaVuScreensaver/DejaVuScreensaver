@@ -10,9 +10,12 @@ struct SettingsView: View {
     @ObservedObject private var photoLibrary: PhotoLibraryService
     @ObservedObject private var viewingHistory: ViewingHistoryStore
     @State private var isShowingAlbumPicker = false
+    @State private var isShowingHiddenPhotos = false
     @State private var isShowingFeedback = false
     @State private var isDatePickerPresented = false
     @State private var isShowingLocationPicker = false
+    @State private var triedMinimapZoomBelowAnimationMinimum = false
+    @State private var isShowingStylePreview = false
     @State private var selectedPane: SettingsPane? = .photos
     @State private var selectedPhotoCount: Int?
     let onShowHistory: () -> Void
@@ -95,6 +98,9 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $isShowingAlbumPicker) {
             AlbumPickerView(model: model)
+        }
+        .sheet(isPresented: $isShowingHiddenPhotos) {
+            HiddenPhotosView(model: model)
         }
         .sheet(isPresented: $isShowingLocationPicker) {
             LocationCenterPickerView(
@@ -210,6 +216,9 @@ struct SettingsView: View {
                     Button("Refresh Albums") { photoLibrary.refreshAlbums() }
                 }
             }
+            Text("Your photos stay on this Mac. DejaVuScreensaver only reads them to show your slideshow — it never uploads, shares or sends them anywhere. The only time it goes online is to check for app updates.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             if photoLibrary.canReadLibrary {
                 HStack(spacing: 14) {
@@ -229,6 +238,26 @@ struct SettingsView: View {
                     Button("Choose Albums…") {
                         isShowingAlbumPicker = true
                     }
+                }
+
+                HStack(spacing: 14) {
+                    Image(systemName: "eye.slash")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 34)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Hidden from Slideshow (\(preferences.value.hiddenAssetIDs.count))")
+                            .font(.headline)
+                        Text("Photos you chose “Don’t Show Again” for: press ⌫ during a slideshow, or use Recently Viewed. They stay in Photos.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Button("Manage…") {
+                        isShowingHiddenPhotos = true
+                    }
+                    .disabled(preferences.value.hiddenAssetIDs.isEmpty)
                 }
             }
         }
@@ -302,20 +331,22 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Filters")
+            HStack {
+                Text("Filters")
+                Spacer()
+                Button("Reset") { preferences.value.smartFilter = SmartPhotoFilter() }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(!preferences.value.smartFilter.isAnyEnabled)
+                    .help("Turn off every filter and show all photos from the source")
+            }
         } footer: {
             if let selectedPhotoCount {
                 Text("\(selectedPhotoCount) photo\(selectedPhotoCount == 1 ? "" : "s") selected")
             }
         }
-        // shortcut: counts on the main actor, like Start does; move off-main if huge libraries stutter.
         .task(id: photoCountTaskID) {
-            selectedPhotoCount = photoLibrary.canReadLibrary
-                ? photoLibrary.fetchImages(
-                    from: preferences.value.selectedAlbumIDs,
-                    matching: preferences.value.smartFilter
-                ).count
-                : nil
+            selectedPhotoCount = model.selectedPhotoCount
         }
     }
 
@@ -340,6 +371,15 @@ struct SettingsView: View {
                 }
             }
             .pickerStyle(.segmented)
+            // Shown only right after the style changes, then it plays once and hides.
+            if isShowingStylePreview {
+                LabeledContent("Preview") {
+                    SlideshowStylePreview(preferences: preferences.value) {
+                        withAnimation { isShowingStylePreview = false }
+                    }
+                    .id(preferences.value.slideshowStyle) // restart the demo when the style changes
+                }
+            }
 
             Picker("Photo order", selection: preferenceBinding(\.photoOrder)) {
                 ForEach(PhotoOrder.allCases) { order in
@@ -373,12 +413,13 @@ struct SettingsView: View {
                     }
                     .labelsHidden()
                 }
-                LabeledContent("Size") {
+                LabeledContent("Current time size") {
                     Picker("Current time size", selection: preferenceBinding(\.clockSize)) {
                         ForEach(SlideshowClockSize.allCases) { size in
                             Text(size.title).tag(size)
                         }
                     }
+                    .labelsHidden()
                     .pickerStyle(.segmented)
                 }
                 LabeledContent("Time format") {
@@ -403,13 +444,44 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if preferences.value.showMinimap {
+                // Below 3× there is too little zoom to animate.
+                let canAnimateZoom = preferences.value.minimapZoom.rounded() >= 3
                 Toggle("Animate minimap zoom", isOn: preferenceBinding(\.animateMinimapZoom))
+                    .disabled(!canAnimateZoom && !preferences.value.animateMinimapZoom)
+                    .help(canAnimateZoom ? "" : "Set Map zoom to 3× or more to animate it.")
+                if (!canAnimateZoom && !preferences.value.animateMinimapZoom)
+                    || (triedMinimapZoomBelowAnimationMinimum && preferences.value.animateMinimapZoom) {
+                    Text("Set Map zoom to 3× or more to animate it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                LabeledContent("Map zoom") {
+                    HStack {
+                        // Same 1–30× track either way; while animating the knob stops at 3×.
+                        Slider(
+                            value: Binding(
+                                get: { preferences.value.minimapZoom },
+                                set: {
+                                    let blocked = preferences.value.animateMinimapZoom && $0 < 3
+                                    triedMinimapZoomBelowAnimationMinimum = blocked
+                                    preferences.value.minimapZoom = blocked ? 3 : $0
+                                }
+                            ),
+                            in: 1...30
+                        ) // no step: macOS 27 draws a tick per step
+                            .frame(width: 230)
+                        Text("\(Int(preferences.value.minimapZoom.rounded()))×")
+                            .monospacedDigit()
+                            .frame(width: 55, alignment: .trailing)
+                    }
+                }
                 LabeledContent("Example preview") {
                     WorldMinimap(
                         coordinate: PhotoCoordinate(latitude: 41.9028, longitude: 12.4964),
                         duration: preferences.value.intervalSeconds,
                         size: CGSize(width: 160, height: 80),
-                        animateZoom: preferences.value.animateMinimapZoom
+                        animateZoom: preferences.value.animateMinimapZoom,
+                        maximumZoom: preferences.value.minimapZoom
                     )
                     .id(preferences.value.animateMinimapZoom)
                 }
@@ -672,7 +744,10 @@ struct SettingsView: View {
     private var slideshowStyleBinding: Binding<SlideshowStyle> {
         Binding(
             get: { preferences.value.slideshowStyle },
-            set: { preferences.value.slideshowStyle = $0 }
+            set: {
+                preferences.value.slideshowStyle = $0
+                withAnimation { isShowingStylePreview = true }
+            }
         )
     }
 
@@ -844,11 +919,149 @@ private enum SettingsPane: CaseIterable, Identifiable {
     }
 }
 
+private struct HiddenPhotosView: View {
+    @ObservedObject private var preferences: PreferencesStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection: Set<String> = []
+    @State private var anchor: String?
+    let model: AppModel
+
+    init(model: AppModel) {
+        self.model = model
+        preferences = model.preferences
+    }
+
+    private var ids: [String] { preferences.value.hiddenAssetIDs }
+
+    private func click(_ id: String) {
+        let flags = NSEvent.modifierFlags
+        (selection, anchor) = FinderSelection.click(
+            id, in: ids, selection: selection, anchor: anchor,
+            shift: flags.contains(.shift), command: flags.contains(.command)
+        )
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Hidden from Slideshow")
+                    .font(.title2.bold())
+                Text("Select photos, then choose Show Again. Your Photos library is never changed.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Text("Click to select · ⇧-click to select a range · ⌘-click to add or remove · ⌘A to select all")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+
+            Divider()
+
+            if ids.isEmpty {
+                ContentUnavailableView(
+                    "No Hidden Photos",
+                    systemImage: "eye",
+                    description: Text("Press ⌫ during a slideshow to stop showing the photo on screen.")
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
+                        ForEach(ids, id: \.self) { id in
+                            let isSelected = selection.contains(id)
+                            Button {
+                                click(id)
+                            } label: {
+                                HistoryAssetImage(
+                                    assetIdentifier: id,
+                                    library: model.photoLibrary,
+                                    targetSize: CGSize(width: 240, height: 200)
+                                )
+                                .frame(height: 100)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(Color.accentColor, lineWidth: isSelected ? 3 : 0)
+                                }
+                                .overlay(alignment: .topTrailing) {
+                                    if isSelected {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.title3)
+                                            .foregroundStyle(.white, Color.accentColor)
+                                            .padding(6)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(model.photoLibrary.metadata(forAssetIdentifier: id)?.filename ?? "Unavailable photo")
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+
+            Divider()
+
+            HStack {
+                // Like Finder: Select All ⌘A, Deselect All ⌥⌘A.
+                let allSelected = !ids.isEmpty && selection.count == ids.count
+                Button(allSelected ? "Deselect All" : "Select All") {
+                    selection = allSelected ? [] : Set(ids)
+                    anchor = nil
+                }
+                .keyboardShortcut("a", modifiers: allSelected ? [.command, .option] : .command)
+                .help(allSelected ? "Deselect all photos (⌥⌘A)" : "Select all photos (⌘A)")
+                .disabled(ids.isEmpty)
+                if !selection.isEmpty {
+                    Text("\(selection.count) selected")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer()
+                Button("Show Again") {
+                    preferences.value.hiddenAssetIDs.removeAll { selection.contains($0) }
+                    selection = []
+                    anchor = nil
+                }
+                .disabled(selection.isEmpty)
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(20)
+        }
+        .frame(width: 640, height: 520)
+    }
+}
+
+/// Finder-style click selection over an ordered list: click = only this,
+/// ⌘-click = add or remove one, ⇧-click = add the range from the last plain or ⌘ click.
+enum FinderSelection {
+    static func click(
+        _ id: String,
+        in ids: [String],
+        selection: Set<String>,
+        anchor: String?,
+        shift: Bool,
+        command: Bool
+    ) -> (selection: Set<String>, anchor: String?) {
+        if shift, let anchor, let from = ids.firstIndex(of: anchor), let to = ids.firstIndex(of: id) {
+            return (selection.union(ids[min(from, to)...max(from, to)]), anchor)
+        }
+        if command {
+            return (selection.symmetricDifference([id]), id)
+        }
+        return ([id], id)
+    }
+}
+
 private struct AlbumPickerView: View {
     @ObservedObject private var preferences: PreferencesStore
     @ObservedObject private var photoLibrary: PhotoLibraryService
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
+    @State private var selectedPhotoCount: Int?
     let model: AppModel
 
     init(model: AppModel) {
@@ -923,6 +1136,13 @@ private struct AlbumPickerView: View {
                 } label: {
                     Label("Refresh", systemImage: "arrow.clockwise")
                 }
+                if let selectedPhotoCount {
+                    Text("\(selectedPhotoCount) photo\(selectedPhotoCount == 1 ? "" : "s") selected")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .padding(.leading, 8)
+                        .help("Photos the slideshow will show: the chosen albums, after Filters and without hidden photos")
+                }
                 Spacer()
                 Text("Changes are saved automatically")
                     .font(.caption)
@@ -934,6 +1154,9 @@ private struct AlbumPickerView: View {
             .padding(20)
         }
         .frame(minWidth: 600, idealWidth: 660, minHeight: 620, idealHeight: 720)
+        .task(id: preferences.value) {
+            selectedPhotoCount = model.selectedPhotoCount
+        }
     }
 
     private var filteredAlbums: [AlbumSource] {

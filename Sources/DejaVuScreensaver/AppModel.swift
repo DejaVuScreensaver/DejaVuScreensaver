@@ -21,12 +21,14 @@ final class AppModel: ObservableObject {
     private var unlockObserver: NSObjectProtocol?
     private var reopenSettingsAfterUnlock = false
     private var lockConfirmationTask: Task<Void, Never>?
+    /// Settings of the running slideshow, saved with each photo in Recently Viewed.
+    private var runSettings: AppPreferences?
 
     init(lockService: any ScreenLocking = ScreenLockService()) {
         self.lockService = lockService
         slideshow = SlideshowController(library: photoLibrary)
         slideshow.onPhotoDisplayed = { [weak self] asset in
-            self?.viewingHistory.record(assetIdentifier: asset.localIdentifier)
+            self?.viewingHistory.record(assetIdentifier: asset.localIdentifier, settings: self?.runSettings)
         }
 
         idleMonitor.onIdle = { [weak self] in
@@ -104,6 +106,17 @@ final class AppModel: ObservableObject {
         return nil
     }
 
+    /// How many photos Start would show now: source + filters, minus hidden.
+    // shortcut: counts on the main actor, like Start does; move off-main if huge libraries stutter.
+    var selectedPhotoCount: Int? {
+        guard photoLibrary.canReadLibrary else { return nil }
+        return photoLibrary.fetchImages(
+            from: preferences.value.selectedAlbumIDs,
+            matching: preferences.value.smartFilter,
+            excluding: preferences.value.hiddenAssetIDs
+        ).count
+    }
+
     func requestPhotosAccess() {
         Task {
             await photoLibrary.requestAccess()
@@ -116,7 +129,12 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func startSlideshow(source: String = "Manual") {
+    /// `savedSettings`: replay the slideshow a Recently Viewed photo came from, without changing Settings.
+    func startSlideshow(
+        source: String = "Manual",
+        startingAt startAssetID: String? = nil,
+        savedSettings: AppPreferences? = nil
+    ) {
         guard !isPresenting else { return }
         guard photoLibrary.canReadLibrary else {
             statusMessage = "Grant Photos access before starting."
@@ -129,34 +147,62 @@ final class AppModel: ObservableObject {
             return
         }
 
-        let assets = photoLibrary.fetchImages(
-            from: preferences.value.selectedAlbumIDs,
-            matching: preferences.value.smartFilter
+        // The hidden list and Lock & Exit always stay current: an old run must not bring back
+        // hidden photos or a weaker way to exit.
+        var run = savedSettings ?? preferences.value
+        run.hiddenAssetIDs = preferences.value.hiddenAssetIDs
+        run.lockOnDisallowedKey = preferences.value.lockOnDisallowedKey
+        run.stayOpenUntilEnded = preferences.value.stayOpenUntilEnded
+        run.mouseMovementThreshold = preferences.value.mouseMovementThreshold
+
+        var assets = photoLibrary.fetchImages(
+            from: run.selectedAlbumIDs,
+            matching: run.smartFilter,
+            excluding: run.hiddenAssetIDs
         )
+        if let startAssetID,
+           !assets.contains(where: { $0.localIdentifier == startAssetID }),
+           let asset = PHAsset.fetchAssets(withLocalIdentifiers: [startAssetID], options: nil).firstObject {
+            // shortcut: a photo outside the current selection joins this run's laps; fine until someone minds.
+            assets.insert(asset, at: 0)
+        }
         guard !assets.isEmpty else {
             statusMessage = "No photos matched the selected source and smart filters."
             return
         }
 
+        // Set before begin(), so the first photo is saved with this run's settings too.
+        runSettings = run
+        runSettings?.hiddenAssetIDs = []
         let targetSize = maximumDisplayPixelSize()
         slideshow.begin(
             assets: assets,
-            interval: preferences.value.intervalSeconds,
+            interval: run.intervalSeconds,
             targetSize: targetSize,
-            order: preferences.value.photoOrder
+            order: run.photoOrder,
+            startingAt: startAssetID
         )
         isPresenting = true
         statusMessage = "\(source) slideshow running with \(assets.count) photos."
 
         presentation.show(
             controller: slideshow,
-            preferences: preferences.value,
+            preferences: run,
             onControl: { [weak self] control in
                 guard let self else { return }
                 switch control {
                 case .previous: self.slideshow.previous()
                 case .next: self.slideshow.next()
                 case .pause: self.slideshow.togglePause()
+                case .hideCurrent:
+                    // ⌫ within 1 s of a photo change means the photo that was leaving.
+                    if let asset = self.slideshow.removeCurrent(transition: 1) {
+                        self.setHidden(true, assetID: asset.localIdentifier)
+                    }
+                case .undoHide:
+                    if let asset = self.slideshow.undoHide() {
+                        self.setHidden(false, assetID: asset.localIdentifier)
+                    }
                 }
             },
             onLock: { [weak self] in self?.lockFromSlideshow() },
@@ -203,6 +249,13 @@ final class AppModel: ObservableObject {
             preferences.value.launchAtLogin = launchAtLoginStatus == .enabled
             statusMessage = "Could not update Launch at Login: \(error.localizedDescription)"
         }
+    }
+
+    /// "Don't Show Again" / "Show Again". Only the app's own list changes; Photos is never touched.
+    func setHidden(_ hidden: Bool, assetID: String) {
+        var ids = preferences.value.hiddenAssetIDs.filter { $0 != assetID }
+        if hidden { ids.insert(assetID, at: 0) }
+        preferences.value.hiddenAssetIDs = ids
     }
 
     func toggleAlbum(_ id: String) {

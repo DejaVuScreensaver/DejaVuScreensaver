@@ -37,6 +37,7 @@ cp "${PROJECT_DIR}/Resources/AppIcon.icns" "${APP_PATH}/Contents/Resources/AppIc
 cp "${PROJECT_DIR}/Resources/WorldMap.pdf" "${APP_PATH}/Contents/Resources/WorldMap.pdf"
 cp "${PROJECT_DIR}/Resources/OfflinePlaces.plist" "${APP_PATH}/Contents/Resources/OfflinePlaces.plist"
 cp "${PROJECT_DIR}/Resources/Sparkle-LICENSE.txt" "${APP_PATH}/Contents/Resources/Sparkle-LICENSE.txt"
+cp "${PROJECT_DIR}"/Resources/StylePreview/*.jpg "${APP_PATH}/Contents/Resources/"
 
 SIGN_ARGS=(--force --sign "${CODE_SIGN_IDENTITY:--}")
 if [[ -n "${CODE_SIGN_IDENTITY:-}" ]]; then

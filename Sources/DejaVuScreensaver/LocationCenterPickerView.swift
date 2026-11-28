@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct LocationCenterPickerView: View {
@@ -26,7 +27,7 @@ struct LocationCenterPickerView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Choose Radius Center")
                     .font(.title2.bold())
-                Text("Search for a city, move the pin, zoom, or enter coordinates.")
+                Text("Search for a city, or set the area directly on the map.")
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,10 +73,15 @@ struct LocationCenterPickerView: View {
                 }
             }
 
-            CoordinateWorldMap(coordinate: $coordinate, radiusKilometers: radiusKilometers) {
+            CoordinateWorldMap(coordinate: $coordinate, radiusKilometers: $radiusKilometers) {
                 selectedCity = nil
             }
             .frame(height: 270)
+
+            Text("Click the map to move the center · Drag \(Image(systemName: "arrow.left.and.right")) to resize the area · Double-click to zoom in, ⌥ double-click to zoom out")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 12) {
                 HStack(spacing: 10) {
@@ -190,19 +196,19 @@ private struct CoordinateWorldMap: View {
     @State private var zoom: CGFloat = 1
     @State private var viewportCenter: PhotoCoordinate
     @State private var isSelecting = false
-    let radiusKilometers: Double
+    @Binding var radiusKilometers: Double
     let onManualSelection: () -> Void
 
-    private let zoomLevels: [CGFloat] = [1, 2, 4, 8]
+    private let zoomLevels: [CGFloat] = [1, 2, 4, 8, 16, 30]
 
     init(
         coordinate: Binding<PhotoCoordinate>,
-        radiusKilometers: Double,
+        radiusKilometers: Binding<Double>,
         onManualSelection: @escaping () -> Void
     ) {
         _coordinate = coordinate
         _viewportCenter = State(initialValue: coordinate.wrappedValue)
-        self.radiusKilometers = radiusKilometers
+        _radiusKilometers = radiusKilometers
         self.onManualSelection = onManualSelection
     }
 
@@ -251,7 +257,36 @@ private struct CoordinateWorldMap: View {
                                 y: pinPoint(in: geometry.size).y - 14
                             )
                             .allowsHitTesting(false)
+
+                        // Like Reminders' location circle: drag the edge to change the radius.
+                        Image(systemName: "arrow.left.and.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.red)
+                            .frame(width: 22, height: 22)
+                            .background(.white, in: Circle())
+                            .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                            .contentShape(Circle().inset(by: -4))
+                            .onHover { inside in
+                                // The Mac's own resize cursor says "drag sideways" without words.
+                                if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+                            }
+                            .position(radiusHandlePoint(in: geometry.size))
+                            .gesture(
+                                DragGesture(coordinateSpace: .named("map"))
+                                    .onChanged { value in
+                                        let edge = WorldMapProjection.coordinate(
+                                            forDisplayedPoint: value.location,
+                                            centeredAt: viewportCenter,
+                                            zoom: zoom,
+                                            in: geometry.size
+                                        )
+                                        radiusKilometers = min(20_000, max(1, OfflinePlaceResolver.distance(from: coordinate, to: edge)))
+                                    }
+                            )
+                            .help("Drag to change the radius")
+                            .accessibilityLabel("Radius handle")
                     }
+                    .coordinateSpace(name: "map")
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0)
@@ -266,6 +301,21 @@ private struct CoordinateWorldMap: View {
                                 onManualSelection()
                             }
                             .onEnded { _ in isSelecting = false }
+                    )
+                    // Mouse, like Maps: double-click zooms in on that spot, Option–double-click zooms out.
+                    // The drag gesture has already moved the pin there, and changeZoom centers on the pin.
+                    .simultaneousGesture(
+                        TapGesture(count: 2).onEnded {
+                            changeZoom(by: NSEvent.modifierFlags.contains(.option) ? -1 : 1)
+                        }
+                    )
+                    // Trackpad pinch: one zoom level per gesture, centered on the pin like the − / + buttons.
+                    .simultaneousGesture(
+                        MagnifyGesture()
+                            .onEnded { value in
+                                if value.magnification > 1.15 { changeZoom(by: 1) }
+                                else if value.magnification < 0.87 { changeZoom(by: -1) }
+                            }
                     )
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("World map coordinate picker")
@@ -302,6 +352,7 @@ private struct CoordinateWorldMap: View {
             } label: {
                 Image(systemName: "minus")
                     .frame(width: 24, height: 22)
+                    .contentShape(Rectangle()) // plain buttons hit-test only drawn pixels; the thin minus let clicks fall through to the map
             }
             .disabled(zoom == zoomLevels.first)
             .accessibilityLabel("Zoom out")
@@ -320,6 +371,7 @@ private struct CoordinateWorldMap: View {
             } label: {
                 Image(systemName: "plus")
                     .frame(width: 24, height: 22)
+                    .contentShape(Rectangle())
             }
             .disabled(zoom == zoomLevels.last)
             .accessibilityLabel("Zoom in")
@@ -331,6 +383,13 @@ private struct CoordinateWorldMap: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.secondary.opacity(0.25))
         }
+    }
+
+    private func radiusHandlePoint(in size: CGSize) -> CGPoint {
+        let center = pinPoint(in: size)
+        let circle = WorldMapProjection.radiusSize(kilometers: radiusKilometers, at: coordinate, zoom: zoom, in: size)
+        // A circle wider than the map would push the handle off-screen: it waits at the map's edge instead.
+        return CGPoint(x: min(center.x + circle.width / 2, size.width - 16), y: center.y)
     }
 
     private func pinPoint(in size: CGSize) -> CGPoint {

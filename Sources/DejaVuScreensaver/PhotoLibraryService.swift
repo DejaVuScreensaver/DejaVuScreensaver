@@ -74,9 +74,11 @@ final class PhotoLibraryService: NSObject, ObservableObject, PHPhotoLibraryChang
 
     func fetchImages(
         from selectedAlbumIDs: Set<String>,
-        matching smartFilter: SmartPhotoFilter
+        matching smartFilter: SmartPhotoFilter,
+        excluding hiddenAssetIDs: [String] = []
     ) -> [PHAsset] {
         guard canReadLibrary else { return [] }
+        let hidden = Set(hiddenAssetIDs)
 
         let options = PHFetchOptions()
         options.predicate = NSPredicate(
@@ -104,6 +106,7 @@ final class PhotoLibraryService: NSObject, ObservableObject, PHPhotoLibraryChang
         }
 
         return assets.filter {
+            guard !hidden.contains($0.localIdentifier) else { return false }
             let coordinate = $0.location.flatMap { location in
                 CLLocationCoordinate2DIsValid(location.coordinate)
                     ? PhotoCoordinate(

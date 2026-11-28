@@ -65,7 +65,9 @@ final class SlideshowPresentation {
                 rootView: SlideshowView(
                     controller: controller,
                     preferences: preferences,
-                    onEnd: { [weak self] in self?.requestDismiss() }
+                    onEnd: { [weak self] in self?.requestDismiss() },
+                    onHide: { [weak self] in self?.onControl?(.hideCurrent) },
+                    onUndoHide: { [weak self] in self?.onControl?(.undoHide) }
                 )
             )
             window.setFrame(screen.frame, display: true)
@@ -193,21 +195,24 @@ final class SlideshowPresentation {
                 keyCode: event.keyCode,
                 modifierFlags: event.modifierFlags,
                 isRepeat: event.isARepeat,
-                stayOpenUntilEnded: stayOpenUntilEnded
+                stayOpenUntilEnded: stayOpenUntilEnded,
+                canUndoHide: controller?.canUndoHide ?? false
             ))
             return nil
 
         case .keyUp:
             applyInputDecision(SlideshowInputPolicy.keyUp(
                 keyCode: event.keyCode,
-                stayOpenUntilEnded: stayOpenUntilEnded
+                stayOpenUntilEnded: stayOpenUntilEnded,
+                canUndoHide: controller?.canUndoHide ?? false
             ))
             return nil
 
         case .flagsChanged:
             applyInputDecision(SlideshowInputPolicy.flagsChanged(
                 event.modifierFlags,
-                stayOpenUntilEnded: stayOpenUntilEnded
+                stayOpenUntilEnded: stayOpenUntilEnded,
+                canUndoHide: controller?.canUndoHide ?? false
             ))
             return nil
 

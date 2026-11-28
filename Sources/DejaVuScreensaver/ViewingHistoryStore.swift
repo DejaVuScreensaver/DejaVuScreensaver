@@ -3,6 +3,10 @@ import Foundation
 struct ViewingHistoryEntry: Codable, Equatable, Identifiable {
     let assetIdentifier: String
     let viewedAt: Date
+    /// The slideshow settings of the run that showed it, so Resume replays that slideshow.
+    /// nil for entries recorded before this existed.
+    // shortcut: a full copy per entry (~1–2 KB × 100); move to a per-run table if history grows a lot.
+    var settings: AppPreferences? = nil
 
     var id: String { assetIdentifier }
 }
@@ -42,11 +46,11 @@ final class ViewingHistoryStore: ObservableObject {
         }
     }
 
-    func record(assetIdentifier: String, viewedAt: Date = Date()) {
+    func record(assetIdentifier: String, viewedAt: Date = Date(), settings: AppPreferences? = nil) {
         guard !assetIdentifier.isEmpty else { return }
         entries.removeAll { $0.assetIdentifier == assetIdentifier }
         entries.insert(
-            ViewingHistoryEntry(assetIdentifier: assetIdentifier, viewedAt: viewedAt),
+            ViewingHistoryEntry(assetIdentifier: assetIdentifier, viewedAt: viewedAt, settings: settings),
             at: 0
         )
         if entries.count > limit {
