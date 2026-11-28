@@ -29,6 +29,11 @@ final class SoftwareUpdateController: NSObject, ObservableObject, SPUUpdaterDele
 
     func start() {
         controller.startUpdater()
+        // Check at every launch, not only on Sparkle's daily schedule. A background check is quiet:
+        // a new version only shows the sidebar badge (see standardUserDriverShouldHandleShowingScheduledUpdate).
+        if controller.updater.automaticallyChecksForUpdates {
+            controller.updater.checkForUpdatesInBackground()
+        }
     }
 
     func checkForUpdates() {
