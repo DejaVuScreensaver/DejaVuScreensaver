@@ -6,6 +6,15 @@
         <description>DejaVuScreensaver updates for macOS</description>
         <language>en</language>
         <item>
+            <title>0.8.3</title>
+            <pubDate>Sat, 28 Nov 2026 17:02:26 +0100</pubDate>
+            <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
+            <sparkle:version>36</sparkle:version>
+            <sparkle:shortVersionString>0.8.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.3/DejaVuScreensaver-0.8.3.zip" length="7940359" type="application/octet-stream" sparkle:edSignature="c8VDA69Q8ALpI8KyVIiaJsDDbjPh2UPV2HFutqWr8IZci43EQ1QwgTY1TcndSHP9Sv8LH/PN2HMDJExho70FAQ=="/>
+        </item>
+        <item>
             <title>0.8.2</title>
             <pubDate>Sat, 28 Nov 2026 16:41:25 +0100</pubDate>
             <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
