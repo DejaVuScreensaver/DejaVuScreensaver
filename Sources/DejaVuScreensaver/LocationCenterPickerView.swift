@@ -196,6 +196,7 @@ private struct CoordinateWorldMap: View {
     @State private var zoom: CGFloat = 1
     @State private var viewportCenter: PhotoCoordinate
     @State private var isSelecting = false
+    @State private var isHoveringHandle = false
     @Binding var radiusKilometers: Double
     let onManualSelection: () -> Void
 
@@ -268,7 +269,14 @@ private struct CoordinateWorldMap: View {
                             .contentShape(Circle().inset(by: -4))
                             .onHover { inside in
                                 // The Mac's own resize cursor says "drag sideways" without words.
+                                guard inside != isHoveringHandle else { return }
+                                isHoveringHandle = inside
                                 if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+                            }
+                            // Closing the picker while hovering sends no hover-exit: pop here so "↔" doesn't stick.
+                            .onDisappear {
+                                if isHoveringHandle { NSCursor.pop() }
+                                isHoveringHandle = false
                             }
                             .position(radiusHandlePoint(in: geometry.size))
                             .gesture(
