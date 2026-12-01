@@ -197,7 +197,7 @@ struct SettingsView: View {
                 HStack(spacing: 4) {
                     Text("Find it in the menu bar as")
                         .lineLimit(1)
-                    Image(nsImage: AppBrand.menuBarIcon)
+                    Image(systemName: "photo.on.rectangle")
                         .accessibilityLabel("the Screen Savor menu bar icon")
                 }
                 .font(.caption)

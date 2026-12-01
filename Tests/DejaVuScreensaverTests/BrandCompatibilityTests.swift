@@ -1,4 +1,3 @@
-import AppKit
 import XCTest
 @testable import DejaVuScreensaver
 
@@ -34,17 +33,4 @@ final class BrandCompatibilityTests: XCTestCase {
         XCTAssertNil(defaults.data(forKey: "ScreenSavor.preferences.v1"))
     }
 
-    func testMenuBarArtworkIsAnAdaptiveEighteenPointTemplate() {
-        XCTAssertTrue(AppBrand.menuBarIcon.isTemplate)
-        XCTAssertEqual(AppBrand.menuBarIcon.size.height, 18)
-        XCTAssertGreaterThan(AppBrand.menuBarIcon.size.width, 0)
-    }
-
-    func testNamedMenuBarResourceHasEighteenPointIntrinsicHeight() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let image = try XCTUnwrap(NSImage(contentsOf: root.appendingPathComponent(
-            "Sources/DejaVuScreensaver/MenuBarIconTemplate.png")))
-        XCTAssertEqual(image.size.height, 18, accuracy: 0.01)
-    }
 }

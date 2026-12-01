@@ -34,7 +34,6 @@ xcrun vtool -arch arm64 -arch x86_64 -set-build-version macos 14.0 "$(xcrun --sd
   -output "${APP_PATH}/Contents/MacOS/ScreenSavor" "${APP_PATH}/Contents/MacOS/ScreenSavor"
 cp "${PROJECT_DIR}/Resources/Info.plist" "${APP_PATH}/Contents/Info.plist"
 cp "${PROJECT_DIR}/Resources/AppIcon.icns" "${APP_PATH}/Contents/Resources/AppIcon.icns"
-cp "${PROJECT_DIR}/Sources/DejaVuScreensaver/MenuBarIconTemplate.png" "${APP_PATH}/Contents/Resources/MenuBarIconTemplate.png"
 cp "${PROJECT_DIR}/Resources/WorldMap.pdf" "${APP_PATH}/Contents/Resources/WorldMap.pdf"
 cp "${PROJECT_DIR}/Resources/OfflinePlaces.plist" "${APP_PATH}/Contents/Resources/OfflinePlaces.plist"
 cp "${PROJECT_DIR}/Resources/Sparkle-LICENSE.txt" "${APP_PATH}/Contents/Resources/Sparkle-LICENSE.txt"

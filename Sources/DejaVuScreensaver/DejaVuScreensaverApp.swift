@@ -6,7 +6,7 @@ struct ScreenSavorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Screen Savor", image: "MenuBarIconTemplate") {
+        MenuBarExtra("Screen Savor", systemImage: "photo.on.rectangle") {
             MenuContent(
                 model: appDelegate.model,
                 softwareUpdate: appDelegate.softwareUpdate,
