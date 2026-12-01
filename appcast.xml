@@ -6,6 +6,15 @@
         <description>Screen Savor updates for macOS (previously DejaVuScreensaver)</description>
         <language>en</language>
         <item>
+            <title>0.9.1</title>
+            <pubDate>Tue, 01 Dec 2026 19:42:31 +0100</pubDate>
+            <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
+            <sparkle:version>38</sparkle:version>
+            <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.9.1/ScreenSavor-0.9.1.zip" length="7294563" type="application/octet-stream" sparkle:edSignature="si0uv8483tat0/U8rdHLrD0JCywmX7pbEYrr7UAEk3Afvu/5YECiH0RghefYkn86N+ZB0ox69gbwL/kTMH6EDg==" />
+        </item>
+    <item>
             <title>0.9.0</title>
             <pubDate>Tue, 01 Dec 2026 19:13:40 +0100</pubDate>
             <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
