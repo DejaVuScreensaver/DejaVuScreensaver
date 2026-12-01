@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>Screen Savor Updates</title>
@@ -6,13 +6,22 @@
         <description>Screen Savor updates for macOS (previously DejaVuScreensaver)</description>
         <language>en</language>
         <item>
+            <title>0.9.0</title>
+            <pubDate>Tue, 01 Dec 2026 19:13:40 +0100</pubDate>
+            <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
+            <sparkle:version>37</sparkle:version>
+            <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.9.0/ScreenSavor-0.9.0.zip" length="7304028" type="application/octet-stream" sparkle:edSignature="xc7OcZGJcSzh5VgAEy4x3Dy+67u90E90Az7QoR/crx8GnoQsYd6FTzNRnftaA3zReyX+5SswjgHAwz15nXMBBA==" />
+        </item>
+    <item>
             <title>0.8.3</title>
             <pubDate>Sat, 28 Nov 2026 17:02:26 +0100</pubDate>
             <link>https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases</link>
             <sparkle:version>36</sparkle:version>
             <sparkle:shortVersionString>0.8.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.3/DejaVuScreensaver-0.8.3.zip" length="7940359" type="application/octet-stream" sparkle:edSignature="c8VDA69Q8ALpI8KyVIiaJsDDbjPh2UPV2HFutqWr8IZci43EQ1QwgTY1TcndSHP9Sv8LH/PN2HMDJExho70FAQ=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.3/DejaVuScreensaver-0.8.3.zip" length="7940359" type="application/octet-stream" sparkle:edSignature="c8VDA69Q8ALpI8KyVIiaJsDDbjPh2UPV2HFutqWr8IZci43EQ1QwgTY1TcndSHP9Sv8LH/PN2HMDJExho70FAQ==" />
         </item>
         <item>
             <title>0.8.2</title>
@@ -21,7 +30,7 @@
             <sparkle:version>35</sparkle:version>
             <sparkle:shortVersionString>0.8.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.2/DejaVuScreensaver-0.8.2.zip" length="7940310" type="application/octet-stream" sparkle:edSignature="esDT/Bki1yBscWtm2/TPcyh/4aez1aDOQGbmUQvdHJiSoSNEnzCX7Frmhpz7PihAOlrySV/7Bb1Vl6QKKVB7AQ=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.2/DejaVuScreensaver-0.8.2.zip" length="7940310" type="application/octet-stream" sparkle:edSignature="esDT/Bki1yBscWtm2/TPcyh/4aez1aDOQGbmUQvdHJiSoSNEnzCX7Frmhpz7PihAOlrySV/7Bb1Vl6QKKVB7AQ==" />
         </item>
         <item>
             <title>0.8.1</title>
@@ -30,7 +39,7 @@
             <sparkle:version>34</sparkle:version>
             <sparkle:shortVersionString>0.8.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.1/DejaVuScreensaver-0.8.1.zip" length="7936280" type="application/octet-stream" sparkle:edSignature="ItOFsqWM5dHOl26zHz+BOvZeYeexqCce+KXimh2hvOyKBwaZGxMw8n00RtJyVXXbTzxFiUtmawPLY9DnkzXfBg=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.1/DejaVuScreensaver-0.8.1.zip" length="7936280" type="application/octet-stream" sparkle:edSignature="ItOFsqWM5dHOl26zHz+BOvZeYeexqCce+KXimh2hvOyKBwaZGxMw8n00RtJyVXXbTzxFiUtmawPLY9DnkzXfBg==" />
         </item>
         <item>
             <title>0.8.0</title>
@@ -39,7 +48,7 @@
             <sparkle:version>33</sparkle:version>
             <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.0/DejaVuScreensaver-0.8.0.zip" length="7936147" type="application/octet-stream" sparkle:edSignature="ac3/aTiswnDygbMyu8X5cy9Q7G9vJ6rKEJY1Un5TypwfyuPXJHVP/TPCRV9Ud4+dXsnyAFPycXrqFW5w1HwMDw=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.8.0/DejaVuScreensaver-0.8.0.zip" length="7936147" type="application/octet-stream" sparkle:edSignature="ac3/aTiswnDygbMyu8X5cy9Q7G9vJ6rKEJY1Un5TypwfyuPXJHVP/TPCRV9Ud4+dXsnyAFPycXrqFW5w1HwMDw==" />
         </item>
         <item>
             <title>0.7.4</title>
@@ -48,7 +57,7 @@
             <sparkle:version>32</sparkle:version>
             <sparkle:shortVersionString>0.7.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.7.4/DejaVuScreensaver-0.7.4.zip" length="7605613" type="application/octet-stream" sparkle:edSignature="MbbKzRTviaM+iZhynyZ3IIELp1kRLiBRM+p8nochiQIiWcE7zrDfef4fQnkv7U/lq/sXp6nPANKNmhv70shKBg=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.7.4/DejaVuScreensaver-0.7.4.zip" length="7605613" type="application/octet-stream" sparkle:edSignature="MbbKzRTviaM+iZhynyZ3IIELp1kRLiBRM+p8nochiQIiWcE7zrDfef4fQnkv7U/lq/sXp6nPANKNmhv70shKBg==" />
         </item>
         <item>
             <title>0.7.3</title>
@@ -57,7 +66,7 @@
             <sparkle:version>31</sparkle:version>
             <sparkle:shortVersionString>0.7.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.7.3/DejaVuScreensaver-0.7.3.zip" length="7605620" type="application/octet-stream" sparkle:edSignature="oTvBh/YBVJ5f0B7cdSXXzotFggcVsJT0pD7aArYIaydMZdlkYn+ggYPZb36p7SEa+R6PXeazrUtR+LPojEyoDg=="/>
+            <enclosure url="https://github.com/DejaVuScreensaver/DejaVuScreensaver/releases/download/v0.7.3/DejaVuScreensaver-0.7.3.zip" length="7605620" type="application/octet-stream" sparkle:edSignature="oTvBh/YBVJ5f0B7cdSXXzotFggcVsJT0pD7aArYIaydMZdlkYn+ggYPZb36p7SEa+R6PXeazrUtR+LPojEyoDg==" />
         </item>
     </channel>
 </rss>

@@ -139,7 +139,9 @@ Fresh installations use `Screen Savor.app`. Sparkle 2.10.1 matches renamed updat
 bundles by the unchanged bundle identifier, but preserves an existing installation
 path (for example `DejaVuScreensaver.app`). The installed app displays Screen Savor
 in its UI; existing users can quit and rename the bundle in Finder if desired.
-Keep the legacy GitHub repository and feed online. Do not change the bundle ID or
+Keep the legacy GitHub repository and feed online. Keep publishing a `DejaVuScreensaver.dmg` alias
+(with its checksum) alongside `ScreenSavor.dmg` in future releases, so existing
+latest-download links continue working. Do not change the bundle ID or
 `DejaVuScreensaver.preferences.v1` / `DejaVuScreensaver.viewingHistory.v1` keys.
 
 ## Software updates
