@@ -2,11 +2,11 @@ import AppKit
 import SwiftUI
 
 @main
-struct DejaVuScreensaverApp: App {
+struct ScreenSavorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("DejaVuScreensaver", systemImage: "photo.on.rectangle") {
+        MenuBarExtra("Screen Savor", image: "MenuBarIconTemplate") {
             MenuContent(
                 model: appDelegate.model,
                 softwareUpdate: appDelegate.softwareUpdate,
@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
             hostingController.sceneBridgingOptions = [.title] // window title follows the selected pane
             window = NSWindow(contentViewController: hostingController)
-            window.title = "DejaVuScreensaver"
+            window.title = "Screen Savor"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             // An (empty) unified toolbar puts the title leading in the content area with no separate title band, like System Settings.
             window.toolbar = NSToolbar()
@@ -82,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 rootView: HistoryView(model: model)
             )
             window = NSWindow(contentViewController: hostingController)
-            window.title = "Recently Viewed — DejaVuScreensaver"
+            window.title = "Recently Viewed — Screen Savor"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.setContentSize(NSSize(width: 900, height: 650))
             window.contentMinSize = NSSize(width: 760, height: 540)
@@ -128,7 +128,7 @@ private struct MenuContent: View {
 
         Divider()
 
-        Button("Quit DejaVuScreensaver") {
+        Button("Quit Screen Savor") {
             NSApp.terminate(nil)
         }
     }

@@ -1,6 +1,11 @@
-# DejaVuScreensaver
+# Screen Savor
 
-DejaVuScreensaver is an open-source, Mac-native, full-screen photo slideshow that
+Previously DejaVuScreensaver. The app keeps its original bundle identifier,
+preferences/history keys, Sparkle signing key, and update feed so existing
+installations can update without losing settings.
+
+
+Screen Savor is an open-source, Mac-native, full-screen photo slideshow that
 behaves like an interactive screen saver while retaining reliable keyboard
 controls and direct access to Apple Photos albums.
 
@@ -43,7 +48,7 @@ while ScreenSaverEngine is active.
 
 ## Security contract
 
-DejaVuScreensaver is not a replacement login screen and never asks for, stores, or
+Screen Savor is not a replacement login screen and never asks for, stores, or
 draws a password field.
 
 During a slideshow:
@@ -81,7 +86,7 @@ Build, package, and ad-hoc sign a local `.app`:
 
 ```sh
 ./Scripts/build-app.sh
-open build/DejaVuScreensaver.app
+open "build/Screen Savor.app"
 ```
 
 Create the unsigned preview DMG and its SHA-256 checksum:
@@ -128,6 +133,15 @@ Before publishing binaries:
 5. Add UI tests for multi-display changes and Photos permission transitions.
 6. Publish the source, release archive, checksums, and privacy statement.
 
+## Rebranding compatibility
+
+Fresh installations use `Screen Savor.app`. Sparkle 2.10.1 matches renamed update
+bundles by the unchanged bundle identifier, but preserves an existing installation
+path (for example `DejaVuScreensaver.app`). The installed app displays Screen Savor
+in its UI; existing users can quit and rename the bundle in Finder if desired.
+Keep the legacy GitHub repository and feed online. Do not change the bundle ID or
+`DejaVuScreensaver.preferences.v1` / `DejaVuScreensaver.viewingHistory.v1` keys.
+
 ## Software updates
 
 Sparkle 2 checks for updates automatically (users can disable this in Software
@@ -159,7 +173,7 @@ For each release:
    SPARKLE_TOOLS_DIR=/path/to/Sparkle/bin ./Scripts/prepare-update.sh
    ```
 
-3. Upload `build/updates/DejaVuScreensaver-VERSION.zip` to GitHub release
+3. Upload `build/updates/ScreenSavor-VERSION.zip` to GitHub release
    `vVERSION`. The script generates a signed enclosure and checks that the
    Keychain key matches the built app.
 4. Copy `build/updates/appcast.xml` to the repository root and publish it on
@@ -172,7 +186,7 @@ Apple's Developer ID/notarization assurances and are not public release builds.
 
 ## Privacy
 
-PhotoKit image data stays on the Mac. DejaVuScreensaver contains no analytics,
+PhotoKit image data stays on the Mac. Screen Savor contains no analytics,
 accounts, or photo upload path. Sparkle connects to GitHub to check for updates
 and downloads updates when requested; GitHub receives standard connection data
 such as the IP address. PhotoKit may access the network when macOS downloads an

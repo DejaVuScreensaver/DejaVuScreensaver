@@ -4,18 +4,18 @@ set -euo pipefail
 SCRIPT_DIR="${0:A:h}"
 PROJECT_DIR="${SCRIPT_DIR:h}"
 OUTPUT_DIR="${PROJECT_DIR}/build"
-DMG_NAME="DejaVuScreensaver.dmg"
+DMG_NAME="ScreenSavor.dmg"
 DMG_PATH="${OUTPUT_DIR}/${DMG_NAME}"
-STAGING_DIR="$(mktemp -d "${TMPDIR%/}/DejaVuScreensaver.XXXXXX")"
+STAGING_DIR="$(mktemp -d "${TMPDIR%/}/ScreenSavor.XXXXXX")"
 
 trap 'rm -rf "${STAGING_DIR}"' EXIT
 
 "${SCRIPT_DIR}/build-app.sh"
-cp -R "${OUTPUT_DIR}/DejaVuScreensaver.app" "${STAGING_DIR}/"
+cp -R "${OUTPUT_DIR}/Screen Savor.app" "${STAGING_DIR}/"
 ln -s /Applications "${STAGING_DIR}/Applications"
 
 hdiutil create \
-  -volname "DejaVuScreensaver" \
+  -volname "Screen Savor" \
   -srcfolder "${STAGING_DIR}" \
   -format UDZO \
   -ov \

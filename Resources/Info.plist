@@ -5,21 +5,21 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>DejaVuScreensaver</string>
+    <string>Screen Savor</string>
     <key>CFBundleExecutable</key>
-    <string>DejaVuScreensaver</string>
+    <string>ScreenSavor</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.dejavuscreensaver.DejaVuScreensaver</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>DejaVuScreensaver</string>
+    <string>Screen Savor</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.8.3</string>
+    <string>0.9.0</string>
     <key>CFBundleVersion</key>
-    <string>36</string>
+    <string>37</string>
     <key>SUFeedURL</key>
     <string>https://raw.githubusercontent.com/DejaVuScreensaver/DejaVuScreensaver/main/appcast.xml</string>
     <key>SUPublicEDKey</key>
@@ -41,8 +41,8 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>DejaVuScreensaver shows the photos and albums you choose in a full-screen slideshow. Your photos never leave this Mac.</string>
+    <string>Screen Savor shows the photos and albums you choose in a full-screen slideshow. Your photos never leave this Mac.</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Used only for “Show in Photos”: it asks the Photos app to open the photo you picked. DejaVuScreensaver can’t change or delete anything in your library.</string>
+    <string>Used only for “Show in Photos”: it asks the Photos app to open the photo you picked. Screen Savor can’t change or delete anything in your library.</string>
 </dict>
 </plist>

@@ -16,6 +16,7 @@ let package = Package(
             name: "DejaVuScreensaver",
             dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/DejaVuScreensaver",
+            resources: [.copy("MenuBarIconTemplate.png")],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("CoreLocation"),

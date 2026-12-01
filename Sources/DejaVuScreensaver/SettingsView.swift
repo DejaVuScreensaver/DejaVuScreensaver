@@ -140,10 +140,10 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(softwareUpdate.availableVersion.map { "DejaVuScreensaver \($0)" } ?? "DejaVuScreensaver")
+                        Text(softwareUpdate.availableVersion.map { "Screen Savor \($0)" } ?? "Screen Savor")
                             .font(.headline)
                         Text(softwareUpdate.availableVersion == nil
-                             ? "Check for the latest version of DejaVuScreensaver."
+                             ? "Check for the latest version of Screen Savor."
                              : "A new version is available for your Mac.")
                             .foregroundStyle(.secondary)
                         Text("Installed version: \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")")
@@ -191,14 +191,14 @@ struct SettingsView: View {
                 .padding(-5) // app icon artwork has a transparent margin; keep its edge aligned with the pane icons
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("DejaVuScreensaver")
+                Text("Screen Savor")
                     .font(.headline)
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     Text("Find it in the menu bar as")
                         .lineLimit(1)
-                    Image(systemName: "photo.on.rectangle")
-                        .accessibilityLabel("the DejaVuScreensaver menu bar icon")
+                    Image(nsImage: AppBrand.menuBarIcon)
+                        .accessibilityLabel("the Screen Savor menu bar icon")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -219,7 +219,7 @@ struct SettingsView: View {
                     Button("Refresh Albums") { photoLibrary.refreshAlbums() }
                 }
             }
-            Text("Your photos stay on this Mac. DejaVuScreensaver only reads them to show your slideshow — it never uploads, shares or sends them anywhere. The only time it goes online is to check for app updates.")
+            Text("Your photos stay on this Mac. Screen Savor only reads them to show your slideshow — it never uploads, shares or sends them anywhere. The only time it goes online is to check for app updates.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -522,11 +522,11 @@ struct SettingsView: View {
                         .frame(width: 55, alignment: .trailing)
                 }
             }
-            Toggle("Launch DejaVuScreensaver at login", isOn: Binding(
+            Toggle("Launch Screen Savor at login", isOn: Binding(
                 get: { model.launchAtLoginStatus == .enabled },
                 set: { model.setLaunchAtLogin($0) }
             ))
-            Text("DejaVuScreensaver uses its own idle timer. The macOS screen saver will appear over DejaVuScreensaver. To avoid switching to another screen saver, disable the macOS screen saver or set it to start later.")
+            Text("Screen Savor uses its own idle timer. The macOS screen saver will appear over Screen Savor. To avoid switching to another screen saver, disable the macOS screen saver or set it to start later.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

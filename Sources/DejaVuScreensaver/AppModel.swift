@@ -286,7 +286,7 @@ final class AppModel: ObservableObject {
                 } else {
                     self.statusMessage = "macOS did not confirm that the session locked. The black security cover remains active."
                     self.slideshow.showSecurityFailure(
-                        "DejaVuScreensaver kept every display covered because macOS did not confirm the lock request. Press Control–Command–Q."
+                        "Screen Savor kept every display covered because macOS did not confirm the lock request. Press Control–Command–Q."
                     )
                 }
             }
@@ -294,7 +294,7 @@ final class AppModel: ObservableObject {
             reopenSettingsAfterUnlock = false
             statusMessage = "The macOS Lock Screen call failed."
             slideshow.showSecurityFailure(
-                "DejaVuScreensaver kept the slideshow covered because macOS did not accept the lock request."
+                "Screen Savor kept the slideshow covered because macOS did not accept the lock request."
             )
         }
     }

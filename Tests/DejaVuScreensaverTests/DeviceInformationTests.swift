@@ -16,7 +16,7 @@ final class DeviceInformationTests: XCTestCase {
         let body = information.emailBody(message: "  Arrow key did not work.  ")
 
         XCTAssertTrue(body.hasPrefix("Arrow key did not work."))
-        XCTAssertTrue(body.contains("DejaVuScreensaver: v1.2.3 (45)"))
+        XCTAssertTrue(body.contains("Screen Savor: v1.2.3 (45)"))
         XCTAssertTrue(body.contains("Mac: MacExample1,1"))
         XCTAssertTrue(body.contains("Displays: 2560×1440"))
     }

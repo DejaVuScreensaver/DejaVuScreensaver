@@ -183,7 +183,7 @@ struct DeviceInformation {
 
     var summary: String {
         """
-        DejaVuScreensaver: v\(appVersion) (\(appBuild))
+        Screen Savor: v\(appVersion) (\(appBuild))
         Mac: \(macModel)
         Chip: \(chip)
         Memory: \(memory)
@@ -192,7 +192,7 @@ struct DeviceInformation {
         """
     }
 
-    var subject: String { "DejaVuScreensaver feedback — v\(appVersion) (\(appBuild))" }
+    var subject: String { "Screen Savor feedback — v\(appVersion) (\(appBuild))" }
 
     func emailBody(message: String) -> String {
         """

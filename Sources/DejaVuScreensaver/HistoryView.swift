@@ -112,7 +112,7 @@ struct HistoryView: View {
         model.startSlideshow(source: "Resumed", startingAt: entry.assetIdentifier, savedSettings: entry.settings)
     }
 
-    private static let automationDenied = "DejaVuScreensaver isn’t allowed to control Photos. Turn it on in System Settings › Privacy & Security › Automation › DejaVuScreensaver › Photos."
+    private static let automationDenied = "Screen Savor isn’t allowed to control Photos. Turn it on in System Settings › Privacy & Security › Automation › Screen Savor › Photos."
 
     /// Asks Photos (Apple Events) to open this photo. Needs the user's Automation permission, asked once by macOS.
     private func showInPhotos(_ entry: ViewingHistoryEntry) {
@@ -206,9 +206,9 @@ private struct HistoryPhotoDetail: View {
         case .authorized:
             "This photo is no longer available: it was deleted or hidden in Photos."
         case .limited:
-            "This photo is no longer available: it was deleted or hidden in Photos, or it’s no longer among the photos you allowed DejaVuScreensaver to see (System Settings › Privacy & Security › Photos)."
+            "This photo is no longer available: it was deleted or hidden in Photos, or it’s no longer among the photos you allowed Screen Savor to see (System Settings › Privacy & Security › Photos)."
         default:
-            "DejaVuScreensaver no longer has access to Photos. Allow it in System Settings › Privacy & Security › Photos."
+            "Screen Savor no longer has access to Photos. Allow it in System Settings › Privacy & Security › Photos."
         }
     }
 
@@ -237,7 +237,7 @@ private struct HistoryPhotoDetail: View {
                         ? "Let this photo appear in slideshows again."
                         : "Stop showing this photo in slideshows. Photos is not changed; restore it anytime in Settings › Photos.")
                     Button("Show in Photos", systemImage: "photo", action: onShowInPhotos)
-                        .help("Open this photo in the Photos app. The first time, macOS asks to let DejaVuScreensaver control Photos.")
+                        .help("Open this photo in the Photos app. The first time, macOS asks to let Screen Savor control Photos.")
                     Button("Resume Slideshow from Here", systemImage: "play.fill", action: onResume)
                 }
                 HStack(spacing: 16) {
