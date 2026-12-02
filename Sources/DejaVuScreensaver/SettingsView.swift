@@ -460,7 +460,7 @@ struct SettingsView: View {
                 }
                 LabeledContent("Map zoom") {
                     HStack {
-                        // Same 1–30× track either way; while animating the knob stops at 3×.
+                        // Same 1–40× track either way; while animating the knob stops at 3×.
                         Slider(
                             value: Binding(
                                 get: { preferences.value.minimapZoom },
@@ -470,7 +470,7 @@ struct SettingsView: View {
                                     preferences.value.minimapZoom = blocked ? 3 : $0
                                 }
                             ),
-                            in: 1...30
+                            in: 1...40
                         ) // no step: macOS 27 draws a tick per step
                             .frame(width: 230)
                         Text("\(Int(preferences.value.minimapZoom.rounded()))×")

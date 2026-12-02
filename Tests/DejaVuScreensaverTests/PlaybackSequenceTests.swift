@@ -319,7 +319,7 @@ final class AppPreferencesTests: XCTestCase {
         preferences.idleEnabled = true
         preferences.showMinimap = true
         preferences.animateMinimapZoom = false
-        preferences.minimapZoom = 30
+        preferences.minimapZoom = 40
         preferences.hiddenAssetIDs = ["B/L0/001", "A/L0/001"]
         preferences.clockTimeFormat = .twentyFourHour
 

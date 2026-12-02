@@ -371,7 +371,7 @@ struct AppPreferences: Codable, Equatable {
         showLocation = try values.decodeIfPresent(Bool.self, forKey: .showLocation) ?? true
         showMinimap = try values.decodeIfPresent(Bool.self, forKey: .showMinimap) ?? false
         animateMinimapZoom = try values.decodeIfPresent(Bool.self, forKey: .animateMinimapZoom) ?? true
-        minimapZoom = min(30, max(1, try values.decodeIfPresent(Double.self, forKey: .minimapZoom) ?? 14))
+        minimapZoom = min(40, max(1, try values.decodeIfPresent(Double.self, forKey: .minimapZoom) ?? 14))
         hiddenAssetIDs = try values.decodeIfPresent([String].self, forKey: .hiddenAssetIDs) ?? []
         showFilename = try values.decodeIfPresent(Bool.self, forKey: .showFilename) ?? true
         showClock = try values.decodeIfPresent(Bool.self, forKey: .showClock) ?? false

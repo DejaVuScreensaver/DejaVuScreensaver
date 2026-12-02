@@ -200,7 +200,7 @@ private struct CoordinateWorldMap: View {
     @Binding var radiusKilometers: Double
     let onManualSelection: () -> Void
 
-    private let zoomLevels: [CGFloat] = [1, 2, 4, 8, 16, 30]
+    private let zoomLevels: [CGFloat] = [1, 2, 4, 8, 16, 40]
 
     init(
         coordinate: Binding<PhotoCoordinate>,
